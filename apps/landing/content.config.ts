@@ -13,17 +13,35 @@ const legalSchema = z.object({
   }))
 })
 
+// Player changelog (spec 0062): one Markdown file per version, `version` matching the file
+// name. The body is the summary; Nuxt Content exposes its first paragraph as `description`.
+const changelogSchema = z.object({
+  version: z.string(),
+  date: z.date(),
+  badge: z.string()
+})
+
 export default defineContentConfig({
   collections: {
     legal_en: defineCollection({
       type: 'page',
-      source: { include: 'en/**/*.md', prefix: '' },
+      source: { include: 'en/**/*.md', exclude: ['en/changelog/**'], prefix: '' },
       schema: legalSchema
+    }),
+    changelog_en: defineCollection({
+      type: 'page',
+      source: { include: 'en/changelog/*.md', prefix: '/changelog' },
+      schema: changelogSchema
     }),
     legal_ms: defineCollection({
       type: 'page',
-      source: { include: 'ms/**/*.md', prefix: '' },
+      source: { include: 'ms/**/*.md', exclude: ['ms/changelog/**'], prefix: '' },
       schema: legalSchema
+    }),
+    changelog_ms: defineCollection({
+      type: 'page',
+      source: { include: 'ms/changelog/*.md', prefix: '/changelog' },
+      schema: changelogSchema
     })
   }
 })
