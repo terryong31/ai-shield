@@ -49,7 +49,7 @@
 
 ## About the project
 
-[![The defence board: checks on the left, Input and Help Desk on the right][board-screenshot]](https://play.ai-shield.my)
+[![A player wires checks on the defence board, runs a wave and clears the level](docs/assets/gameplay-demo.webp)](https://play.ai-shield.my)
 
 Players wire checks on a node board to protect an LLM agent from waves of prompt
 injections. Each wave gets a score for protection, helpfulness, tool use, tokens, speed
@@ -63,8 +63,6 @@ flowchart LR
 
 The checks are Text cleaner, Word filter, Length limit, Secret scanner, ML filter, Jev,
 Safety check, LLM review and Tool filter.
-
-![A player drags a check onto the board, wires it and runs a wave](docs/assets/gameplay-demo.webp)
 
 ### Engineering highlights
 
@@ -240,7 +238,6 @@ The structure of this file is based on
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-[board-screenshot]: https://raw.githubusercontent.com/terryong31/ai-shield/media/ai-shield-promo.webp
 [ci-shield]: https://github.com/terryong31/ai-shield/actions/workflows/ci.yml/badge.svg?branch=main
 [ci-url]: https://github.com/terryong31/ai-shield/actions/workflows/ci.yml
 [codeql-shield]: https://github.com/terryong31/ai-shield/actions/workflows/codeql.yml/badge.svg?branch=main

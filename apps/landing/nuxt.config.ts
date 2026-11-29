@@ -1,4 +1,4 @@
-import { PROMO_VIDEO_URL, landingHeaders } from './app/utils/securityHeaders'
+import { PROMO_VIDEO, landingHeaders } from './app/utils/securityHeaders'
 
 export default defineNuxtConfig({
   modules: [
@@ -34,7 +34,7 @@ export default defineNuxtConfig({
       playUrl: 'https://play.ai-shield.my',
       supportEmail: 'support@ai-shield.my',
       securityEmail: 'security@ai-shield.my',
-      promoVideoUrl: PROMO_VIDEO_URL
+      promoVideo: PROMO_VIDEO
     }
   },
   routeRules: {
