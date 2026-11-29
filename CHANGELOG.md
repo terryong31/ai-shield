@@ -18,6 +18,7 @@ All notable changes to this project are documented here. The format follows
 - **Database tests (spec 0056):** `mise run test:db` runs pgTAP tests (`supabase/tests/`) and Python tests marked `db` (`apps/api/tests/db/`) against local Supabase: row level security and grants, purchase and usage constraints, the usage and purchase functions, 16 concurrent connections on one quota and one purchase, and the Supabase stores against real PostgREST. `test:api` leaves these tests out. The CI `migrations` job runs them after `db:check`. Adds the dev dependency `psycopg[binary]`.
 
 ### Changed
+- **Landing SEO, GEO, hydration, and mobile header (`apps/landing`):** removed the mobile Sign In button from `AppHeader`, replaced `Math.random()` in `StarsBg` with a deterministic PRNG and pinned `timeZone: 'UTC'` in `LegalPage` to prevent hydration mismatches, added OG/Twitter card images, `@graph` (`Organization`, `WebSite`, `VideoGame`), `FAQPage`, and `BreadcrumbList` JSON-LD, hreflang-annotated `sitemap.xml`, AI-crawler `robots.txt`, expanded `llms.txt`, and `vercel.json` ignore commands for `apps/landing` and `apps/admin`.
 - **Portfolio readiness (spec 0055):**
   - The engine's `shield_engine.game` package only re-exports. The code is in `types`, `detectors`, `validation`, `runner` and `scoring`, beside `levels`, `agent`, `custom` and `model_signing`. Every import path and signature stays the same.
   - `pages/game.vue` is a 140-line layout. Its state and logic are in `composables/useGamePage.ts`, and its panels are in `components/game/`.

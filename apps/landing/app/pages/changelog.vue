@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CHANGELOG_ENTRIES } from '~/data/changelog'
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '~/utils/seo'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
@@ -11,9 +12,24 @@ useSeoMeta({
   description: () => t('changelog.seoDescription'),
   ogTitle: () => `${t('changelog.seoTitle')} | ai-shield`,
   ogDescription: () => t('changelog.seoDescription'),
+  twitterTitle: () => `${t('changelog.seoTitle')} | ai-shield`,
+  twitterDescription: () => t('changelog.seoDescription'),
   ogUrl: () => `${siteUrl.value}${localePath('/changelog')}`,
-  robots: 'index, follow'
+  robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 })
+
+useHead(() => ({
+  script: [
+    {
+      key: 'ld-json-breadcrumb',
+      type: 'application/ld+json',
+      innerHTML: serializeJsonLd(buildBreadcrumbJsonLd(siteUrl.value, [
+        { name: 'ai-shield', path: localePath('/') },
+        { name: t('nav.changelog'), path: localePath('/changelog') }
+      ]))
+    }
+  ]
+}))
 
 const versions = computed(() => {
   const lang = locale.value === 'ms' ? 'ms' : 'en'

@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CHANGELOG_ENTRIES } from '../app/data/changelog'
 import { landingHeaders } from '../app/utils/securityHeaders'
+import { TWITTER_CARD_PATH, buildBreadcrumbJsonLd, buildFaqJsonLd, buildLandingJsonLd } from '../app/utils/seo'
 import en from '../i18n/locales/en'
 import ms from '../i18n/locales/ms'
 
@@ -45,7 +46,12 @@ describe('Standalone landing site, bilingual legal pages, and changelog (spec 00
     expect(collectKeys(ms)).toEqual(collectKeys(en))
 
     expect(read('app', 'app.vue')).toContain('<NuxtRouteAnnouncer')
-    expect(read('app', 'components', 'AppHeader.vue')).toContain('<UHeader')
+    const header = read('app', 'components', 'AppHeader.vue')
+    expect(header).toContain('<UHeader')
+    expect(header).not.toContain('nav.signIn')
+    expect(header).not.toContain('/auth/login')
+    expect(read('app', 'components', 'StarsBg.vue')).not.toContain('Math.random()')
+    expect(read('app', 'components', 'LegalPage.vue')).toContain('timeZone: \'UTC\'')
     expect(read('app', 'layouts', 'default.vue')).toContain('<UMain')
     expect(read('app', 'components', 'AppFooter.vue')).toContain('<UFooter')
 
@@ -56,6 +62,26 @@ describe('Standalone landing site, bilingual legal pages, and changelog (spec 00
       expect(read('app', 'pages', `${page}.vue`), page).toContain(`<LegalPage slug="${page}"`)
     }
     expect(read('app', 'components', 'LegalPage.vue')).toContain('useSeoMeta')
+
+    expect(TWITTER_CARD_PATH).toBe('/twitter-card.png')
+    expect(existsSync(resolve(landingRoot, 'public', 'twitter-card.png'))).toBe(true)
+    const graph = buildLandingJsonLd('https://ai-shield.my', 'https://play.ai-shield.my')['@graph']
+    expect(graph.map(node => node['@type'])).toEqual(['Organization', 'WebSite', 'VideoGame'])
+    const faq = buildFaqJsonLd([{ label: 'Q?', content: 'A.' }])
+    expect(faq['@type']).toBe('FAQPage')
+    const breadcrumb = buildBreadcrumbJsonLd('https://ai-shield.my', [{ name: 'Home', path: '/' }])
+    expect(breadcrumb['@type']).toBe('BreadcrumbList')
+
+    const robots = read('public', 'robots.txt')
+    for (const bot of ['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) {
+      expect(robots).toContain(`User-agent: ${bot}`)
+    }
+    const sitemap = read('public', 'sitemap.xml')
+    expect(sitemap).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
+    expect(sitemap).toContain('hreflang="ms-MY"')
+    const llms = read('public', 'llms.txt')
+    expect(llms).toContain('## Defence Tools')
+    expect(llms).toContain('## Campaign Structure')
   })
 
   it('[WEB-LAND-002] provides bilingual EN/BM privacy policy with Spec 0058 disclosures, Resend, BYOK, Vercel Analytics, and 72h PDPC breach notice', () => {

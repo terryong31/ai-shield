@@ -81,3 +81,10 @@ None. (Resolved: Resend is the SMTP/email provider; cookieless Vercel Web Analyt
 - Red: 5 failing test(s) before implementation (`Standalone landing site, bilingual legal pages, and changelog (spec 0060) [WEB-LAND-001] configures security headers, canonical/hreflang/OG metadata, and semantic landmarks`, `Standalone landing site, bilingual legal pages, and changelog (spec 0060) [WEB-LAND-002] provides bilingual EN/BM privacy policy with Spec 0058 disclosures, Resend, BYOK, Vercel Analytics, and 72h PDPC breach notice`, `Standalone landing site, bilingual legal pages, and changelog (spec 0060) [WEB-LAND-003] provides Terms of Service, statutory-minimum Refund Policy, and RFC 9116 security.txt`)
 - Green: 5 passing test(s)
 - Gate: `mise run check` passed
+
+### 2026-11-28 · commit 1277c3c (+ uncommitted changes)
+
+- Criteria: WEB-LAND-001
+- Red: 1 failing test(s) before implementation (`Standalone landing site, bilingual legal pages, and changelog (spec 0060) [WEB-LAND-001] configures security headers, canonical/hreflang/OG metadata, and semantic landmarks`)
+- Green: 1 passing test(s)
+- Gate: `mise run check` passed

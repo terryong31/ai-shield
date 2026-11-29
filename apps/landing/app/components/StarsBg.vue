@@ -20,14 +20,25 @@ const props = withDefaults(defineProps<{
   })
 })
 
-// Generate random star positions and sizes
-const generateStars = (count: number): Star[] => {
+// Deterministic PRNG (mulberry32) so SSR and client hydration produce identical star positions.
+const createRng = (seed: number) => {
+  let state = seed >>> 0
+  return () => {
+    state = (state + 0x6D2B79F5) >>> 0
+    let t = Math.imul(state ^ (state >>> 15), 1 | state)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const generateStars = (count: number, seed: number): Star[] => {
+  const next = createRng(seed)
   return Array.from({ length: count }, () => ({
-    x: Math.floor(Math.random() * 2000),
-    y: Math.floor(Math.random() * 2000),
+    x: Math.floor(next() * 2000),
+    y: Math.floor(next() * 2000),
     size: typeof props.size === 'number'
       ? props.size
-      : Math.random() * (props.size.max - props.size.min) + props.size.min
+      : next() * (props.size.max - props.size.min) + props.size.min
   }))
 }
 
@@ -41,9 +52,9 @@ const speedMap = {
 // Use a more efficient approach to generate and store stars
 const stars = useState<{ slow: Star[], normal: Star[], fast: Star[] }>('stars', () => {
   return {
-    slow: generateStars(Math.floor(props.starCount * speedMap.slow.ratio)),
-    normal: generateStars(Math.floor(props.starCount * speedMap.normal.ratio)),
-    fast: generateStars(Math.floor(props.starCount * speedMap.fast.ratio))
+    slow: generateStars(Math.floor(props.starCount * speedMap.slow.ratio), 101),
+    normal: generateStars(Math.floor(props.starCount * speedMap.normal.ratio), 202),
+    fast: generateStars(Math.floor(props.starCount * speedMap.fast.ratio), 303)
   }
 })
 
