@@ -135,6 +135,14 @@ def _git(root: Path, *args: str) -> str:
     ).stdout.strip()
 
 
+@pytest.fixture(autouse=True)
+def _isolated_git(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Git hooks export GIT_DIR and similar; the throwaway repository must not inherit them.
+    for name in list(os.environ):
+        if name.startswith("GIT_"):
+            monkeypatch.delenv(name)
+
+
 @pytest.fixture
 def git_project(tmp_path: Path) -> Path:
     root = _project(tmp_path)
