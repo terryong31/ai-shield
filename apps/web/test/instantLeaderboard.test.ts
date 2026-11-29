@@ -14,7 +14,7 @@ describe('instant leaderboard (spec 0028 / 0044)', () => {
     expect(composable).toContain('shield_leaderboard_loaded')
     expect(composable).not.toContain('pinia')
 
-    const indexPage = read('pages', 'index.vue')
+    const indexPage = read('pages', 'leaderboard.vue')
     expect(indexPage).toContain('useLeaderboard')
     expect(indexPage).toContain('Promise.all')
     expect(indexPage).toContain(':loading="loadingScores && !hasLoaded"')

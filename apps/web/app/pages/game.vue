@@ -60,18 +60,21 @@ useSeoMeta({
 <template>
   <div class="flex h-dvh w-screen flex-col overflow-hidden bg-default text-default">
     <!-- Top Nav 1: Return button + Level Name (left) | Quota + Current Score (right) -->
-    <header class="flex h-14 shrink-0 items-center justify-between border-b border-default px-4">
-      <div class="flex items-center gap-3 min-w-0">
+    <header class="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-default px-2 sm:px-4">
+      <div class="flex min-w-0 items-center gap-1 sm:gap-3">
         <UButton
           label="Return"
           icon="i-lucide-arrow-left"
           color="neutral"
           variant="ghost"
           size="lg"
+          class="shrink-0"
+          aria-label="Return"
+          :ui="{ label: 'hidden sm:inline' }"
           @click="handleReturnClick"
         />
 
-        <h1 class="text-base text-md font-bold text-highlighted truncate">
+        <h1 class="truncate text-sm font-bold text-highlighted sm:text-base">
           {{ currentLevel.title }}
         </h1>
 
@@ -81,11 +84,13 @@ useSeoMeta({
           color="neutral"
           variant="ghost"
           size="sm"
+          aria-label="Level briefing"
+          class="shrink-0"
           @click="isBriefingOpen = true"
         />
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex shrink-0 items-center gap-2 sm:gap-3">
         <UButton
           v-if="isLoggedIn && !isPaid"
           label="Upgrade"
@@ -93,10 +98,12 @@ useSeoMeta({
           color="neutral"
           variant="outline"
           size="md"
+          aria-label="Upgrade"
+          :ui="{ label: 'hidden md:inline' }"
           to="/plans"
         />
 
-        <div class="flex items-center gap-3 pl-2">
+        <div class="flex items-center gap-2 sm:gap-3 sm:pl-2">
           <template v-if="waveScore">
             <UButton
               label="Results"
@@ -104,21 +111,33 @@ useSeoMeta({
               color="neutral"
               variant="outline"
               size="md"
+              aria-label="Results"
+              :ui="{ label: 'hidden md:inline' }"
               @click="isResultsOpen = true"
             />
             <USeparator
               orientation="vertical"
-              class="h-5"
+              class="hidden h-5 sm:block"
             />
           </template>
-          <span class="text-md">
-            High Score: {{ (highScore ?? 0).toLocaleString() }}
+          <span class="text-sm tabular-nums sm:text-base">
+            <span class="hidden md:inline">High Score: </span>{{ (highScore ?? 0).toLocaleString() }}
           </span>
           <UInputRating
             :model-value="highStars"
             :length="3"
             readonly
             color="warning"
+            size="sm"
+            class="sm:hidden"
+            :aria-label="`${highStars} of 3 stars`"
+          />
+          <UInputRating
+            :model-value="highStars"
+            :length="3"
+            readonly
+            color="warning"
+            class="hidden sm:flex"
             :aria-label="`${highStars} of 3 stars`"
           />
         </div>

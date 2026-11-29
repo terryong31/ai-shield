@@ -27,12 +27,15 @@ const {
   showAttempts,
   startLevelTour
 } = useGameContext()
+
+// On phones the secondary buttons show only their icon.
+const iconOnlyOnPhone = { label: 'hidden sm:inline' }
 </script>
 
 <template>
   <!-- Top Nav 2: Replaces bottom nav (Wave controls + Custom test bar) -->
-  <div class="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-default bg-elevated/30 px-4">
-    <div class="flex items-center gap-2">
+  <div class="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-default bg-elevated/30 px-2 py-2 sm:px-4">
+    <div class="flex min-w-0 max-w-full items-center gap-1 overflow-x-auto py-1 [scrollbar-width:none] sm:gap-2 [&::-webkit-scrollbar]:hidden [&>*]:shrink-0 [&>span]:whitespace-nowrap">
       <UButton
         label="Run wave"
         data-tour="run-wave"
@@ -50,6 +53,8 @@ const {
         color="neutral"
         variant="ghost"
         size="lg"
+        aria-label="Restart"
+        :ui="iconOnlyOnPhone"
         @click="handleRestart"
       />
       <UChip
@@ -65,6 +70,7 @@ const {
           size="lg"
           :loading="savingBoard"
           :aria-label="hasUnsavedChanges ? 'Save (unsaved changes)' : 'Save'"
+          :ui="iconOnlyOnPhone"
           @click="isAnonymous ? openSignInPrompt('save') : handleSaveBoard()"
         />
       </UChip>
@@ -75,6 +81,8 @@ const {
         color="neutral"
         variant="ghost"
         size="lg"
+        aria-label="Guide"
+        :ui="iconOnlyOnPhone"
         @click="startLevelTour"
       />
       <UButton
@@ -84,6 +92,8 @@ const {
         color="neutral"
         variant="ghost"
         size="lg"
+        aria-label="Hint"
+        :ui="iconOnlyOnPhone"
         @click="isHintOpen = true"
       />
       <template v-if="showAttempts">
@@ -107,7 +117,7 @@ const {
     </div>
     <div
       v-if="isCustomMode"
-      class="flex items-center gap-2 w-full max-w-md"
+      class="flex w-full items-center gap-2 md:max-w-md"
       data-tour="test-bar"
     >
       <UInput

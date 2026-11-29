@@ -145,7 +145,7 @@ onMounted(() => {
 <template>
   <main class="h-full overflow-y-auto">
     <div class="flex min-h-full w-full items-center justify-center gap-4 p-4">
-      <div class="flex flex-col items-center gap-3">
+      <div class="flex w-full max-w-190 flex-col items-center gap-3">
         <div class="flex items-center justify-start gap-3 w-full">
           <UButton
             label="Back"
@@ -160,7 +160,7 @@ onMounted(() => {
             Settings
           </h1>
         </div>
-        <UPageCard class="w-full max-w-md min-w-190">
+        <UPageCard class="w-full">
           <div class="flex items-center justify-between gap-4">
             <span class="text-base font-medium text-highlighted">
               Theme
@@ -172,7 +172,7 @@ onMounted(() => {
         <UPageCard
           v-if="isLoggedIn"
           title="Account"
-          class="w-full max-w-md min-w-190"
+          class="w-full"
         >
           <div class="divide-y divide-default">
             <div class="flex items-center justify-between gap-4 py-3 first:pt-0">
@@ -283,9 +283,9 @@ onMounted(() => {
 
         <UPageCard
           v-else
-          class="w-full max-w-md min-w-190"
+          class="w-full"
         >
-          <div class="flex items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <span class="text-base font-medium text-highlighted">
               Account
             </span>

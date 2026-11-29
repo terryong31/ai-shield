@@ -18,7 +18,7 @@ const RANK = { difficulty: 'Easy' as const, rank: 40, total_score: 900 }
 
 describe('instant first render (spec 0044)', () => {
   it('[WEB-LBOARD-018] loads the rows in the server render with a time limit', () => {
-    const page = read('pages', 'index.vue')
+    const page = read('pages', 'leaderboard.vue')
     expect(page).toMatch(/onServerPrefetch\([\s\S]*?prefetchScores\(\)/)
     const composable = read('composables', 'useLeaderboard.ts')
     expect(composable).toMatch(/prefetchScores[\s\S]*?withSsrTimeout\(getLeaderboard\(/)
@@ -49,7 +49,7 @@ describe('instant first render (spec 0044)', () => {
     expect(pin({ ...RANK, rank: null, total_score: null }, ADA)).toEqual({ playerName: 'Ada', rankLabel: '#-', scoreLabel: '0' })
     expect(pin(RANK, DEFAULT_ANONYMOUS_SESSION)).toBeNull()
 
-    const page = read('pages', 'index.vue')
+    const page = read('pages', 'leaderboard.vue')
     expect(page).not.toMatch(/Skeleton/)
     const plugin = read('plugins', 'sessionHint.client.ts')
     expect(plugin).toMatch(/myRanks\.value = \{\}/)
@@ -77,7 +77,7 @@ describe('instant first render (spec 0044)', () => {
   it('[WEB-LBOARD-020] loads the rank in parallel and as soon as the session is confirmed', () => {
     const composable = read('composables', 'useLeaderboard.ts')
     expect(composable).toMatch(/Promise\.all\(\[\s*getLeaderboard\(activeDiff, 25\),\s*refreshMyRank\(activeDiff\)\s*\]\)/)
-    expect(read('pages', 'index.vue')).toMatch(/watch\(\(\) => isLoggedIn\.value && session\.value\.player_name,[\s\S]*?refreshMyRank\(/)
+    expect(read('pages', 'leaderboard.vue')).toMatch(/watch\(\(\) => isLoggedIn\.value && session\.value\.player_name,[\s\S]*?refreshMyRank\(/)
   })
 
   it('[WEB-LBOARD-021] runs the functions next to the data', () => {

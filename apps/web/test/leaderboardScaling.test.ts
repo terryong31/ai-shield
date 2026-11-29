@@ -136,7 +136,7 @@ describe('leaderboard read scaling & my rank (spec 0044)', () => {
 
   it('[WEB-LBOARD-009] hydrates from sessionStorage immediately without flashing empty state', () => {
     const composable = readFileSync(join(APP_DIR, 'composables', 'useLeaderboard.ts'), 'utf-8')
-    const indexPage = readFileSync(join(APP_DIR, 'pages', 'index.vue'), 'utf-8')
+    const indexPage = readFileSync(join(APP_DIR, 'pages', 'leaderboard.vue'), 'utf-8')
     expect(composable).toContain('hydrateFromCache')
     expect(composable).toContain('window.sessionStorage.getItem')
     expect(indexPage).toContain(':empty="hasLoaded ? \'No scores yet\' : \'Loading...\'"')
@@ -196,8 +196,8 @@ describe('leaderboard read scaling & my rank (spec 0044)', () => {
     expect(ownRowPlacement(entries, null, signedIn)).toEqual({ kind: 'none' })
   })
 
-  it('[WEB-LBOARD-013] [WEB-LBOARD-014] index.vue shows one own row that sticks to the bottom edge until its place in the list', () => {
-    const indexPage = readFileSync(join(APP_DIR, 'pages', 'index.vue'), 'utf-8')
+  it('[WEB-LBOARD-013] [WEB-LBOARD-014] the leaderboard page shows one own row that sticks to the bottom edge until its place in the list', () => {
+    const indexPage = readFileSync(join(APP_DIR, 'pages', 'leaderboard.vue'), 'utf-8')
     const leaderboardUtil = readFileSync(join(APP_DIR, 'utils', 'leaderboard.ts'), 'utf-8')
     expect(indexPage).not.toContain('pin-unranked')
     expect(leaderboardUtil).not.toContain('not ranked yet')
@@ -210,8 +210,8 @@ describe('leaderboard read scaling & my rank (spec 0044)', () => {
     expect(indexPage).not.toContain('max-h-96 overflow-y-auto')
   })
 
-  it('[WEB-LBOARD-016] index.vue puts the rank in its own column before the player name', () => {
-    const page = readFileSync(join(import.meta.dirname, '..', 'app', 'pages', 'index.vue'), 'utf-8')
+  it('[WEB-LBOARD-016] the leaderboard page puts the rank in its own column before the player name', () => {
+    const page = readFileSync(join(import.meta.dirname, '..', 'app', 'pages', 'leaderboard.vue'), 'utf-8')
     expect(page).toMatch(/id: 'rank', header: 'Rank'[^\n]*\n\s*\{ accessorKey: 'player_name'/)
     const rankCell = page.slice(page.indexOf('<template #rank-cell'), page.indexOf('<template #player_name-cell'))
     expect(rankCell).toContain('row.original.rankLabel')
@@ -219,8 +219,8 @@ describe('leaderboard read scaling & my rank (spec 0044)', () => {
     expect(nameCell).not.toContain('formatRankLabel')
   })
 
-  it('[WEB-LBOARD-017] index.vue keeps the table and uses its own empty state', () => {
-    const page = readFileSync(join(APP_DIR, 'pages', 'index.vue'), 'utf-8')
+  it('[WEB-LBOARD-017] the leaderboard page keeps the table and uses its own empty state', () => {
+    const page = readFileSync(join(APP_DIR, 'pages', 'leaderboard.vue'), 'utf-8')
     expect(page).not.toContain('<UEmpty')
     expect(page).not.toContain('filteredScores.length > 0 || !hasLoaded')
     expect(page).toContain(':empty="hasLoaded ? \'No scores yet\' : \'Loading...\'"')

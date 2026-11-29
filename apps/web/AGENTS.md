@@ -15,7 +15,8 @@ The game client. Root rules in [../../AGENTS.md](../../AGENTS.md) apply; these a
 | `app/types/api.gen.ts` | **Generated** from the contract. Never edit; run `mise run contract` |
 | `app/types/api.ts` | Friendly aliases over the generated types |
 | `app/components/workflow/GameNode.vue` | The game board's Vue Flow node |
-| `app/pages/index.vue` | Game main menu, level selector cards, and leaderboard |
+| `app/pages/index.vue` | Game main menu, level selector cards, and the decorative desktop backdrop (spec 0063) |
+| `app/pages/leaderboard.vue` | Difficulty leaderboard (spec 0063): load, poll and own-row rules of specs 0028 and 0044 |
 | `app/pages/settings.vue` | Player settings: theme, display name, email, password, data export, reset, delete |
 | `app/pages/auth/` | Player authentication pages (`login`, `register`, `recover`, `confirmed`, `reset-password`) |
 | `app/pages/game.vue` | Layout of the defence board page: header, panels and SEO (at most 600 lines, spec 0055) |

@@ -91,6 +91,13 @@ describe('Stripe pass checkout (spec 0049)', () => {
     )
   })
 
+  it('[WEB-BILL-008] links a signed-out player to the plans from the main menu', () => {
+    expect(read('pages', 'index.vue')).toMatch(
+      /v-if="isAnonymous"\s*to="\/plans"\s*label="View Plans"/
+    )
+    expect(read('pages', 'plans.vue')).not.toMatch(/definePageMeta\([\s\S]*?middleware/)
+  })
+
   it('[WEB-BILL-006] keeps the price and features stable until the billing state is known', () => {
     const known = planCards(FREE, { billingEnabled: true })[1]!
     const pending = planCards(FREE, { pending: true })[1]!

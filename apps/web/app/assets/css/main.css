@@ -105,3 +105,42 @@ body {
     background-color: var(--ui-text-dimmed);
   }
 }
+/* Main menu backdrop (spec 0063): the grid drifts one 40px cell per loop, so the loop has no seam. */
+@keyframes menu-backdrop-drift {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 40px 40px;
+  }
+}
+
+@keyframes menu-backdrop-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.menu-backdrop-drift {
+  animation: menu-backdrop-drift 30s linear infinite;
+}
+
+.menu-backdrop-glow {
+  animation: menu-backdrop-glow 24s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-backdrop-drift {
+    animation: none;
+  }
+
+  .menu-backdrop-glow {
+    animation: none;
+  }
+}

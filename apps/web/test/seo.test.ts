@@ -14,6 +14,7 @@ const readPublic = (file: string) => readFileSync(join(PUBLIC_DIR, file), 'utf-8
 const ALL_PAGES: string[][] = [
   ['pages', 'index.vue'],
   ['pages', 'game.vue'],
+  ['pages', 'leaderboard.vue'],
   ['pages', 'plans.vue'],
   ['pages', 'settings.vue'],
   ['pages', 'auth', 'login.vue'],
@@ -34,6 +35,7 @@ const NOINDEX_PAGES: string[][] = [
 
 const MAIN_LANDMARK_PAGES: string[][] = [
   ['pages', 'index.vue'],
+  ['pages', 'leaderboard.vue'],
   ['pages', 'plans.vue'],
   ['pages', 'settings.vue'],
   ['pages', 'auth', 'login.vue'],
@@ -47,6 +49,7 @@ const MAIN_LANDMARK_PAGES: string[][] = [
 const H1_PAGES: string[][] = [
   ['pages', 'index.vue'],
   ['pages', 'game.vue'],
+  ['pages', 'leaderboard.vue'],
   ['pages', 'plans.vue'],
   ['pages', 'settings.vue']
 ]
@@ -184,7 +187,7 @@ describe('SEO metadata, Twitter card, sitemap, robots and llms.txt (spec 0016)',
     expect(levelUrls.length).toBe(19)
     expect(new Set(urls)).toEqual(new Set([
       // Canonical privacy policy moved to https://ai-shield.my/privacy in specs 0060/0061.
-      ...['/', '/game', '/plans', '/auth/login', '/auth/register'].map(path => `${site}${path}`),
+      ...['/', '/game', '/leaderboard', '/plans', '/auth/login', '/auth/register'].map(path => `${site}${path}`),
       ...levelUrls
     ]))
 

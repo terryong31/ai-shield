@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import type { TableColumn, ToggleGroupItem } from '@nuxt/ui'
 import type {
   DifficultyCategory,
-  DifficultyLeaderboardEntry,
   GameLevelSchema,
   LevelId,
   LevelProgressItem
@@ -16,25 +14,11 @@ import {
   type LevelTileItem
 } from '~/utils/campaignSelect'
 import { customModeAccess } from '~/utils/customSandbox'
-import { leaderboardRows, type LeaderboardRow } from '~/utils/leaderboard'
 import { TWITTER_CARD_ALT, TWITTER_CARD_PATH, resolveSiteUrl } from '~/utils/seo'
 
 const route = useRoute()
 const router = useRouter()
 const { getLevels, getProgress } = useShieldApi()
-
-const {
-  difficultyLeaderboards,
-  myRanks,
-  hasLoaded,
-  loading: loadingScores,
-  selectedDifficulty: selectedLeaderboardDifficulty,
-  refreshScores,
-  refreshMyRank,
-  prefetchScores,
-  startPolling,
-  stopPolling
-} = useLeaderboard()
 
 const {
   session,
@@ -182,93 +166,28 @@ const loadCatalogAndProgress = async () => {
   }
 }
 
-onServerPrefetch(async () => {
-  if (!showLevelSelect.value) await prefetchScores()
-})
-
-watch(() => isLoggedIn.value && session.value.player_name, (player) => {
-  if (player) void refreshMyRank(selectedLeaderboardDifficulty.value)
-})
-
 onMounted(async () => {
-  if (showLevelSelect.value) {
-    await Promise.all([
-      loadCatalogAndProgress(),
-      ensureSession()
-    ])
-    startPolling()
-    void refreshScores({ background: true })
-    return
-  }
-
   await Promise.all([
-    refreshScores({ background: hasLoaded.value }),
+    loadCatalogAndProgress(),
     ensureSession()
   ])
-  startPolling()
-  void loadCatalogAndProgress()
-})
-
-watch(hasLoaded, (loaded) => {
-  if (loaded && !session.value.authenticated) {
-    void ensureSession()
-  }
-})
-
-onBeforeUnmount(() => {
-  stopPolling()
 })
 
 const bestScoreFor = (levelId: LevelId): number => {
   const fromProgress = progressByLevel.value[levelId]?.best_score
   return typeof fromProgress === 'number' && fromProgress > 0 ? fromProgress : 0
 }
-
-const leaderboardToggleItems: ToggleGroupItem[] = (['Easy', 'Medium', 'Hard'] as const).map(
-  difficulty => ({ label: difficulty, value: difficulty })
-)
-
-// Reka's single toggle group emits an empty value when the active item is clicked again; keep a selection.
-const leaderboardToggle = computed({
-  get: () => selectedLeaderboardDifficulty.value,
-  set: (value: unknown) => {
-    if (value === 'Easy' || value === 'Medium' || value === 'Hard') selectedLeaderboardDifficulty.value = value
-  }
-})
-
-const filteredScores = computed<DifficultyLeaderboardEntry[]>(() =>
-  difficultyLeaderboards.value[selectedLeaderboardDifficulty.value] ?? []
-)
-
-const activeMyRank = computed(() => myRanks.value[selectedLeaderboardDifficulty.value] ?? null)
-
-const boardRows = computed(() => leaderboardRows(filteredScores.value, activeMyRank.value, session.value))
-
-// Sticky keeps the row on the bottom edge until its own place in the list scrolls into view.
-const OWN_ROW_CLASS = 'sticky bottom-0 z-1 bg-inverted [&>td]:py-2.5'
-
-const leaderboardTableMeta = {
-  class: {
-    tr: (row: { original: LeaderboardRow }) => row.original.own ? OWN_ROW_CLASS : ''
-  }
-}
-
-const scoreColumns: TableColumn<LeaderboardRow>[] = [
-  { id: 'rank', header: 'Rank', meta: { class: { th: 'w-16 pr-0', td: 'w-16 pr-0' } } },
-  { accessorKey: 'player_name', header: 'Player' },
-  { accessorKey: 'total_score', header: 'Total Score', meta: { class: { th: 'text-right', td: 'text-right' } } }
-]
 </script>
 
 <template>
-  <main class="flex h-dvh w-screen overflow-hidden bg-default text-default text-base">
-    <!-- View 1: Main Menu + Difficulty Leaderboard -->
+  <main class="flex h-dvh w-screen overflow-hidden bg-default text-base text-default">
+    <!-- View 1: Main Menu + decorative background (spec 0063) -->
     <div
       v-if="!showLevelSelect"
       class="grid h-full w-full grid-cols-1 lg:grid-cols-10"
     >
-      <!-- Left Side: Game Main Menu (30%) -->
-      <div class="relative z-10 flex flex-col justify-center border-b border-default bg-default p-8 lg:col-span-3 lg:border-b-0 lg:border-r lg:px-10">
+      <!-- Left Side: Game Main Menu (30%); the whole screen below lg -->
+      <div class="relative z-10 flex h-full flex-col justify-center overflow-y-auto bg-default px-6 py-10 sm:p-8 lg:col-span-3 lg:border-r lg:border-default lg:px-10">
         <div class="mx-auto w-full max-w-xs space-y-8">
           <div class="space-y-2">
             <div class="flex items-center gap-2.5">
@@ -306,6 +225,18 @@ const scoreColumns: TableColumn<LeaderboardRow>[] = [
             />
 
             <UButton
+              v-if="isAnonymous"
+              to="/plans"
+              label="View Plans"
+              icon="i-lucide-sparkles"
+              color="neutral"
+              variant="link"
+              size="xl"
+              block
+              class="text-base justify-start px-0"
+            />
+
+            <UButton
               v-if="isLoggedIn"
               :label="isPaid ? 'Manage Plan' : 'Upgrade Plan'"
               icon="i-lucide-sparkles"
@@ -314,6 +245,17 @@ const scoreColumns: TableColumn<LeaderboardRow>[] = [
               size="xl"
               block
               to="/plans"
+              class="text-base justify-start px-0"
+            />
+
+            <UButton
+              to="/leaderboard"
+              label="Leaderboard"
+              icon="i-lucide-trophy"
+              color="neutral"
+              variant="link"
+              size="xl"
+              block
               class="text-base justify-start px-0"
             />
 
@@ -344,91 +286,26 @@ const scoreColumns: TableColumn<LeaderboardRow>[] = [
         </div>
       </div>
 
-      <!-- Right Side: Difficulty Leaderboard (70%) -->
-      <div class="relative flex flex-col items-center justify-center overflow-y-auto bg-elevated/25 p-8 lg:col-span-7">
-        <div
-          class="pointer-events-none absolute inset-0 overflow-hidden"
-          aria-hidden="true"
-        >
-          <div class="absolute inset-0 bg-[linear-gradient(to_right,var(--ui-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--ui-border)_1px,transparent_1px)] bg-[size:40px_40px] opacity-40 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_50%,#000_25%,transparent_100%)]" />
-          <div class="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,color-mix(in_oklab,var(--ui-border-accented)_24%,transparent),transparent_75%)]" />
-        </div>
-
-        <div class="relative z-10 mx-auto w-full max-w-2xl space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <h2 class="text-base font-bold text-highlighted">
-                Leaderboard
-              </h2>
-            </div>
-
-            <UToggleGroup
-              v-model="leaderboardToggle"
-              :items="leaderboardToggleItems"
-              attached
-              variant="outline"
-              active-variant="solid"
-              active-color="neutral"
-              size="sm"
-            />
-          </div>
-
-          <div class="overflow-hidden rounded-lg border border-default bg-default/90 shadow-sm backdrop-blur-md">
-            <UTable
-              class="max-h-96"
-              sticky="header"
-              :data="boardRows"
-              :columns="scoreColumns"
-              :meta="leaderboardTableMeta"
-              :loading="loadingScores && !hasLoaded"
-              :empty="hasLoaded ? 'No scores yet' : 'Loading...'"
-              loading-color="neutral"
-              loading-animation="carousel"
-            >
-              <template #loading>
-                <span class="text-sm text-muted">Loading...</span>
-              </template>
-
-              <template #rank-cell="{ row }">
-                <span
-                  class="text-sm tabular-nums"
-                  :class="row.original.own ? 'text-inverted' : 'text-muted'"
-                >
-                  {{ row.original.rankLabel }}
-                </span>
-              </template>
-
-              <template #player_name-cell="{ row }">
-                <span
-                  class="text-sm"
-                  :class="row.original.own ? 'text-inverted' : 'text-highlighted'"
-                >
-                  {{ row.original.player_name }}
-                </span>
-              </template>
-
-              <template #total_score-cell="{ row }">
-                <span
-                  class="text-sm font-semibold tabular-nums"
-                  :class="row.original.own ? 'text-inverted' : 'text-highlighted'"
-                >
-                  {{ row.original.total_score }}
-                </span>
-              </template>
-            </UTable>
-          </div>
-        </div>
+      <!-- Right Side (70%): decorative only, a placeholder for later content -->
+      <div
+        data-menu-backdrop
+        class="relative hidden overflow-hidden bg-elevated/25 lg:col-span-7 lg:block"
+        aria-hidden="true"
+      >
+        <div class="menu-backdrop-drift absolute inset-0 bg-[linear-gradient(to_right,var(--ui-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--ui-border)_1px,transparent_1px)] bg-[size:40px_40px] opacity-40 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_50%,#000_25%,transparent_100%)]" />
+        <div class="menu-backdrop-glow absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,color-mix(in_oklab,var(--ui-border-accented)_24%,transparent),transparent_75%)]" />
       </div>
+      <!-- /menu-backdrop -->
     </div>
 
     <!-- View 2, Step 1: Minimal Monochrome Difficulty Category Select (/?view=levels) -->
     <div
       v-else-if="!activeDifficulty"
-      class="mx-auto flex h-full w-full max-w-5xl flex-col justify-center overflow-y-auto px-6 py-8"
+      class="mx-auto flex h-full w-full max-w-5xl flex-col overflow-y-auto px-4 py-6 sm:px-6 sm:py-8"
     >
-      <div class="w-full space-y-6">
+      <div class="my-auto w-full space-y-6">
         <!-- Minimal Header: Back + Centered Select Difficulty -->
-        <div class="grid grid-cols-3 items-center">
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <div class="flex items-center">
             <UButton
               label="Back"
@@ -441,7 +318,7 @@ const scoreColumns: TableColumn<LeaderboardRow>[] = [
             />
           </div>
 
-          <h1 class="text-center text-lg font-bold tracking-tight text-highlighted">
+          <h1 class="whitespace-nowrap text-center text-lg font-bold tracking-tight text-highlighted">
             Select Difficulty
           </h1>
         </div>
@@ -456,7 +333,7 @@ const scoreColumns: TableColumn<LeaderboardRow>[] = [
             tabindex="0"
             :aria-label="card.locked ? `${card.title} (${card.levelsCount} levels, Pro locked)` : `${card.title} (${card.levelsCount} levels)`"
             :ui="{
-              root: 'group relative min-h-88 rounded-2xl transition-transform duration-200 ease-out will-change-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inverted',
+              root: 'group relative min-h-60 rounded-2xl md:min-h-88 transition-transform duration-200 ease-out will-change-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inverted',
               container: 'flex lg:flex h-full w-full flex-1 flex-col p-6 sm:p-7',
               wrapper: 'flex h-full w-full flex-1 flex-col items-stretch',
               body: 'flex h-full w-full flex-1 flex-col'
@@ -483,7 +360,7 @@ const scoreColumns: TableColumn<LeaderboardRow>[] = [
               </div>
 
               <!-- Center Emblem: Generous Negative Space -->
-              <div class="my-auto flex w-full items-center justify-center py-8">
+              <div class="my-auto flex w-full items-center justify-center py-4 md:py-8">
                 <div
                   class="flex size-20 items-center justify-center rounded-full border border-default bg-elevated/40 transform-gpu will-change-transform transition-transform duration-200 ease-out"
                   :class="card.locked ? '' : 'group-hover:scale-105'"
@@ -540,8 +417,8 @@ const scoreColumns: TableColumn<LeaderboardRow>[] = [
           variant="outline"
           :ui="{ body: 'flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-6' }"
         >
-          <div class="flex items-center gap-5">
-            <div class="flex size-18 shrink-0 items-center justify-center rounded-full border border-default bg-elevated/50">
+          <div class="flex items-center gap-4 sm:gap-5">
+            <div class="flex size-14 sm:size-18 shrink-0 items-center justify-center rounded-full border border-default bg-elevated/50">
               <UIcon
                 name="i-lucide-sliders-horizontal"
                 class="size-7 text-highlighted"
@@ -586,11 +463,11 @@ const scoreColumns: TableColumn<LeaderboardRow>[] = [
     <!-- View 2, Step 2: Minimal Level Tile Grid (/?view=levels&difficulty=easy|medium|hard) -->
     <div
       v-else
-      class="mx-auto flex h-full w-full max-w-5xl flex-col justify-center overflow-y-auto px-6 py-8"
+      class="mx-auto flex h-full w-full max-w-5xl flex-col overflow-y-auto px-4 py-6 sm:px-6 sm:py-8"
     >
-      <div class="w-full space-y-6">
+      <div class="my-auto w-full space-y-6">
         <!-- Minimal Header Only: Back + Centered Select Level + Difficulty Badge -->
-        <div class="grid grid-cols-3 items-center">
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           <div class="flex items-center">
             <UButton
               label="Back"
@@ -604,7 +481,7 @@ const scoreColumns: TableColumn<LeaderboardRow>[] = [
           </div>
 
           <div class="flex items-center justify-center gap-2.5">
-            <h1 class="text-lg font-bold tracking-tight text-highlighted">
+            <h1 class="whitespace-nowrap text-lg font-bold tracking-tight text-highlighted">
               Select Level
             </h1>
             <UBadge

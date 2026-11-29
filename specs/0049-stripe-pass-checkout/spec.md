@@ -94,6 +94,7 @@ Only cards (and card wallets) are accepted, and adaptive pricing is off, so paym
 - **WEB-BILL-004**: Given a return with `checkout=cancelled`, then the page calls sync with `cancel: true`; each visit by a signed-in player with billing on calls sync once.
 - **WEB-BILL-005**: Given a page restored from the back-forward cache, then the buy button is not loading; given a return with `checkout=success` and no signed-in session, then the toast asks the player to sign in.
 - **WEB-BILL-007**: Given a signed-in player, then the main menu always links to `/plans`: `Upgrade Plan` on Free and `Manage Plan` on Paid.
+- **WEB-BILL-008**: Given a player who is not signed in, then the main menu links to `/plans` with the label `View Plans`, and `/plans` loads without a sign-in.
 
 ## Security & privacy considerations
 
@@ -150,5 +151,12 @@ None. The owner chose the 30-day pass, USD 5, and sandbox in both environments w
 
 - Criteria: WEB-BILL-007
 - Red: 1 failing test(s) before implementation (`Stripe pass checkout (spec 0049) [WEB-BILL-007] links every signed-in player to the plans from the main menu`)
+- Green: 1 passing test(s)
+- Gate: `mise run check` passed
+
+### 2026-11-29 · commit deb73f9 (+ uncommitted changes)
+
+- Criteria: WEB-BILL-008
+- Red: 1 failing test(s) before implementation (`Stripe pass checkout (spec 0049) [WEB-BILL-008] links a signed-out player to the plans from the main menu`)
 - Green: 1 passing test(s)
 - Gate: `mise run check` passed
