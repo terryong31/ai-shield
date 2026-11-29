@@ -141,6 +141,10 @@ def _isolated_git(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in list(os.environ):
         if name.startswith("GIT_"):
             monkeypatch.delenv(name)
+    # CI runners have no git identity; the throwaway commits need one.
+    for role in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{role}_NAME", "t")
+        monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@example.com")
 
 
 @pytest.fixture
@@ -575,8 +579,15 @@ def test_backfill_versions_and_dates_match_the_changelog() -> None:
 
     for version, sha, day in release.BACKFILL:
         assert released[release.parse_version(version)] == day
-        commit_day = _git(REPO, "log", "-1", "--format=%ad", "--date=short", sha)
-        assert commit_day == day
+        # CI checks out one commit, so the older commits are present only in a full clone.
+        known = subprocess.run(
+            ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+            cwd=REPO,
+            env=_env(),
+            capture_output=True,
+        )
+        if known.returncode == 0:
+            assert _git(REPO, "log", "-1", "--format=%ad", "--date=short", sha) == day
 
 
 # --- docs -------------------------------------------------------------------------
