@@ -189,6 +189,8 @@ jobs:
         run: mise run test:tooling
       - name: Every accepted criterion has a test
         run: mise run spec:check
+      - name: CHANGELOG.md and the landing changelog agree
+        run: mise run release:check
       - name: Committed contract and generated types are current
         if: env.CONTRACT == 'true'
         run: mise run contract:check

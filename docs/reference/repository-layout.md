@@ -63,7 +63,7 @@ ai-shield/
 │   │   ├── .env.example
 │   │   ├── public/              # twitter-card.png, twitter-card.svg, favicon.svg, robots.txt, sitemap.xml, llms.txt, .well-known/security.txt
 │   │   ├── app/
-│   │   │   ├── pages/           # index.vue (menu + levels), game.vue (board layout; state in composables/useGamePage.ts, panels in components/game/), plans.vue, settings.vue, auth/*
+│   │   │   ├── pages/           # index.vue (menu + levels), leaderboard.vue, game.vue (board layout; state in composables/useGamePage.ts, panels in components/game/), plans.vue, settings.vue, auth/*
 │   │   │   ├── components/      # workflow/GameNode.vue, campaign/*, PasswordStrengthField.vue
 │   │   │   ├── composables/     # useShieldApi, usePlayerAuth, useLeaderboard, useGamePage, …
 │   │   │   ├── utils/           # gameBoard.ts, campaignSelect.ts, billing.ts, sessionHint.ts, seo.ts, …

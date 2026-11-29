@@ -1,6 +1,12 @@
-// The promo video lives on the repository's `media` branch and is served by GitHub.
-export const PROMO_VIDEO_URL = 'https://raw.githubusercontent.com/terryong31/ai-shield/media/ai-shield-promo.webp'
-const PROMO_VIDEO_ORIGIN = new URL(PROMO_VIDEO_URL).origin
+// The promo video lives on the repository's `media` branch. jsDelivr serves it with real video
+// MIME types and an immutable one-year cache; raw.githubusercontent.com does neither. The URL is
+// pinned to a commit so the cache never serves an old file under a new name.
+const PROMO_VIDEO_BASE = 'https://cdn.jsdelivr.net/gh/terryong31/ai-shield@228c8090e0a039294beb0117efd900a8620164c5'
+export const PROMO_VIDEO = {
+  webm: `${PROMO_VIDEO_BASE}/ai-shield-promo.webm`,
+  mp4: `${PROMO_VIDEO_BASE}/ai-shield-promo.mp4`
+}
+const PROMO_VIDEO_ORIGIN = new URL(PROMO_VIDEO_BASE).origin
 const ICONIFY = 'https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com'
 
 export function landingHeaders(production: boolean): Record<string, string> {
@@ -15,7 +21,8 @@ export function landingHeaders(production: boolean): Record<string, string> {
       'default-src \'self\'',
       script,
       'style-src \'self\' \'unsafe-inline\'',
-      `img-src 'self' data: blob: ${PROMO_VIDEO_ORIGIN}`,
+      'img-src \'self\' data: blob:',
+      `media-src 'self' ${PROMO_VIDEO_ORIGIN}`,
       'font-src \'self\' data:',
       connect,
       'object-src \'none\'',

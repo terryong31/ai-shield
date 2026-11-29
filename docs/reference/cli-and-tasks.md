@@ -85,11 +85,14 @@ gitleaks 8.30.1, actionlint 1.7.12, zizmor 1.33.1, shellcheck 0.11.0, semgrep 1.
 | `contract:check` | the two `contract` commands, then `git diff --exit-code -- contracts apps/web/app/types/api.gen.ts` | Fail if the committed contract or generated types are stale |
 | `spec:check` | `uv run python scripts/check_spec_coverage.py` | Every acceptance criterion in accepted specs has a test |
 | `spec:new` | `uv run python scripts/new_spec.py <slug>` | Scaffold a new spec folder: `mise run spec:new <slug>` |
+| `release <version>` | `python3 scripts/release.py prepare <version>` | On a branch with a clean tree: moves `## [Unreleased]` in `CHANGELOG.md` into `## [X.Y.Z] - <today>` and commits `chore(release): vX.Y.Z`. Needs both landing entries for the version with today's date. Creates no tag and does not push ([how-to](../how-to/cut-a-release.md)) |
+| `release:check` | `python3 scripts/release.py check` | Fails if `CHANGELOG.md` and `apps/landing/content/{en,ms}/changelog/*.md` disagree (spec 0062). Part of `check` and of the CI `Specs and contract` job |
+| `release:backfill` | `python3 scripts/release.py backfill` | One time, by the owner: creates and pushes tags `v1.0.0`, `v1.1.0` and `v1.2.0` on the commits that shipped them, and their GitHub Releases through `gh`. Skips a tag that exists |
 | `train` | `uv run shield-engine train --data packages/engine/data/seed/train.jsonl` | Retrain the bundled baseline classifier |
 | `levels:build` | `uv run python scripts/build_level_waves.py` | Generate `shield_engine/game/level_waves.py` from the spec 0051 content drafts |
 | `levels:check` | `scripts/build_level_waves.py --check`, then `python -m shield_engine.game.calibration packages/engine/calibration/report.json` | Fail if the generated waves are stale, or if the offline or live calibration checks fail |
 | `levels:calibrate` | `infisical run --env=dev --path=/api -- uv run python -m shield_api.calibrate ../../packages/engine/calibration/report.json` in `apps/api` | Run the reference boards and lazy bots on the live models and write the report (uses dev model keys) |
-| `check` | depends on `lint`, `typecheck`, `test`, `spec:check`, `contract:check`, `levels:check`, `secrets:scan`, `sast` | Everything CI runs. Must pass before pushing |
+| `check` | depends on `lint`, `typecheck`, `test`, `spec:check`, `release:check`, `contract:check`, `levels:check`, `secrets:scan`, `sast` | Everything CI runs. Must pass before pushing |
 | `build:web` | `bun run build` in `apps/web` | Production build of the web client |
 | `sdd:start` | `python3 scripts/sdd.py start` | Start a cycle: `<spec> [IDs…]` or `--refactor "reason"` |
 | `sdd:red` | `python3 scripts/sdd.py red` | Run target tests; advance only if each criterion has a legitimately failing test |
@@ -145,6 +148,7 @@ gitleaks 8.30.1, actionlint 1.7.12, zizmor 1.33.1, shellcheck 0.11.0, semgrep 1.
 | --- | --- | --- |
 | `workflows/ci.yml` | Pull request, push to `main`, merge queue, manual | `Detect changes`, `Lint`, `Typecheck`, `Test (Python)`, `Test (web)`, `Test (admin)`, `Test (landing)`, `Specs and contract`, `Build (web)`, `Build (admin)`, `Build (landing)` (runs `mise run test:a11y`), `Migrations`, `Workflow security`, `Secret scan`, `SAST (Semgrep)`, `Dependency review` (pull requests only), and `CI OK` |
 | `workflows/codeql.yml` | Pull request, push to `main`, weekly (Monday 03:17 UTC), manual | CodeQL `security-extended` queries for `python`, `javascript-typescript` and `actions` |
+| `workflows/release.yml` | Push to `main`, manual | `Tag and release`: if the newest `CHANGELOG.md` version has no tag, creates tag `vX.Y.Z` on the pushed commit and a GitHub Release with the English landing summary, the `CHANGELOG.md` section and a compare link. Does nothing if the tag exists. Only this job has `contents: write` |
 | `workflows/pr-title.yml` | Pull request opened, edited, reopened or updated | The PR title must be a Conventional Commit |
 | `actions/setup/action.yml` | Used by the CI jobs | Installs the mise tools, then `uv sync --all-packages --locked` and `bun install --frozen-lockfile`, with caches keyed on `uv.lock` and `bun.lock` |
 | Vercel Git integration (not a workflow) | Push to any branch; push to `main` | Deploys the web client (`play.ai-shield.my`), admin console (`admin.ai-shield.my`), landing site (`ai-shield.my`), and gateway (`api.ai-shield.my`) to preview URLs on branches and to production on `main`. `scripts/vercel_ignore.sh` skips any project that did not change. Reports each deploy as a commit status |
@@ -177,6 +181,7 @@ of files mentioning the IDs) as JSON.
 | [`scripts/e2e_gate.py`](../../scripts/e2e_gate.py) | The local browser-test gate ([how-to](../how-to/run-e2e-tests.md#the-local-gate)) |
 | [`scripts/redact_traces.py`](../../scripts/redact_traces.py) `<directory>` | Removes credentials from Playwright traces before CI uploads them |
 | [`scripts/stripe_setup.py`](../../scripts/stripe_setup.py) `<web URL> [--events]` | Stripe setup, see `stripe:setup` and `stripe:events`. Keys go to Infisical through standard input and are never printed |
+| [`scripts/release.py`](../../scripts/release.py) `prepare <version>\|check\|publish\|backfill` | Release versioning (spec 0062), see the `release` tasks. `publish --sha <sha> --notes-file <file> [--github-output <file>]` is for `release.yml`: it writes the notes and the step outputs `create`, `tag` and `title`. Standard library only |
 | [`scripts/check_spec_coverage.py`](../../scripts/check_spec_coverage.py) | For every `specs/NNNN-*/spec.md` whose `- **Status:**` is `Accepted` or `Implemented`, finds every criterion defined as `- **AREA-COMP-NNN**` and checks that the ID string appears in some file matching `packages/*/tests/**/*.py`, `apps/*/tests/**/*.py`, `apps/*/test/**/*.ts` or `scripts/tests/**/*.py`. Exits 1 and lists missing IDs, otherwise prints `spec coverage OK: N criteria, all traced to tests` |
 
 ## Web package scripts (`apps/web/package.json`)

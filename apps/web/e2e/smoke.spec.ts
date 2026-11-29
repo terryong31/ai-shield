@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test'
 
-test('the main menu shows the leaderboard and leads to the levels', async ({ page }) => {
+test('the main menu leads to the leaderboard and to the levels', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { name: 'ai-shield' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Leaderboard' }).click()
+  await expect(page).toHaveURL(/\/leaderboard$/)
   await expect(page.getByRole('heading', { name: 'Leaderboard' })).toBeVisible()
   await expect(page.getByRole('columnheader', { name: 'Player' })).toBeVisible()
 
+  await page.getByRole('button', { name: 'Back' }).click()
   await page.getByRole('button', { name: 'Play Game' }).click()
   await page.getByRole('button', { name: /^Easy.*levels/ }).click()
   await expect(page.getByRole('button', { name: /Public Helpdesk/ })).toBeVisible()

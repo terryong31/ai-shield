@@ -1,0 +1,47 @@
+# Tags and releases the newest CHANGELOG.md version after it reaches main (spec 0062).
+# `mise run release <x.y.z>` prepares the version on a branch; this workflow never
+# moves or deletes a tag, so a re-run after a release changes nothing.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    name: Tag and release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Plan the release
+        id: plan
+        env:
+          SHA: ${{ github.sha }}
+        run: python3 scripts/release.py publish --sha "$SHA" --notes-file "$RUNNER_TEMP/notes.md" --github-output "$GITHUB_OUTPUT"
+      - name: Create the tag and the GitHub Release
+        if: steps.plan.outputs.create == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.tag }}
+          TITLE: ${{ steps.plan.outputs.title }}
+          SHA: ${{ github.sha }}
+        run: gh release create "$TAG" --target "$SHA" --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md" --latest

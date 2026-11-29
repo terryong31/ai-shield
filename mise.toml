@@ -345,6 +345,21 @@ run = "python3 scripts/sdd.py status"
 description = "Discard the active cycle (nothing is recorded)"
 run = "python3 scripts/sdd.py abort"
 
+# --- releases (spec 0062) --------------------------------------------------------
+
+[tasks.release]
+description = "Prepare a release on a branch: move [Unreleased] into a dated section and commit it"
+usage = 'arg "<version>" help="The new version, for example 1.3.0"'
+run = 'python3 scripts/release.py prepare "${usage_version}"'
+
+[tasks."release:check"]
+description = "Fail if CHANGELOG.md and the landing changelog entries disagree"
+run = "python3 scripts/release.py check"
+
+[tasks."release:backfill"]
+description = "One time: tag and release v1.0.0 to v1.2.0 on the commits that shipped them (needs gh)"
+run = "python3 scripts/release.py backfill"
+
 [tasks."spec:new"]
 description = "Scaffold a new spec folder: mise run spec:new <slug>"
 run = "uv run python scripts/new_spec.py"
@@ -475,7 +490,7 @@ run = "uv run shield-engine train --data packages/engine/data/seed/train.jsonl"
 
 [tasks.check]
 description = "Everything CI runs. Must pass before pushing."
-depends = ["lint", "typecheck", "test", "spec:check", "contract:check", "levels:check", "secrets:scan", "sast"]
+depends = ["lint", "typecheck", "test", "spec:check", "release:check", "contract:check", "levels:check", "secrets:scan", "sast"]
 
 [tasks."build:web"]
 description = "Production build of the web client"

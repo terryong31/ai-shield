@@ -134,6 +134,9 @@ Check locally with `mise run spec:check`.
 | 0059 | [Admin console extraction and multi-app monorepo support](0059-admin-console-extraction/spec.md) | DEV, API, WEB | Implemented |
 | 0060 | [Standalone landing site, bilingual legal pages, and client changelog](0060-landing-site-and-legal/spec.md) | WEB, DEV | Implemented |
 | 0061 | [Custom domain cutover across web, api, admin, and landing](0061-custom-domain-cutover/spec.md) | API, WEB, DEV | Implemented |
+| 0062 | [Release versioning and GitHub Releases synced with the landing changelog](0062-release-versioning/spec.md) | DEV, WEB | Implemented |
+| 0063 | [Leaderboard page](0063-leaderboard-page/spec.md) | WEB | Implemented |
+| 0064 | [Pricing checkout handoff](0064-pricing-checkout-handoff/spec.md) | WEB | Draft |
 
 See [docs/how-to/write-a-spec.md](../docs/how-to/write-a-spec.md) for the
 step-by-step workflow and [docs/explanation/development-process.md](../docs/explanation/development-process.md)

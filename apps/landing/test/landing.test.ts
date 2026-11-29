@@ -1,7 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { CHANGELOG_ENTRIES } from '../app/data/changelog'
 import { landingHeaders } from '../app/utils/securityHeaders'
 import { TWITTER_CARD_PATH, buildBreadcrumbJsonLd, buildFaqJsonLd, buildLandingJsonLd } from '../app/utils/seo'
 import en from '../i18n/locales/en'
@@ -9,6 +8,31 @@ import ms from '../i18n/locales/ms'
 
 const landingRoot = resolve(__dirname, '..')
 const read = (...parts: string[]) => readFileSync(resolve(landingRoot, ...parts), 'utf8')
+
+interface ChangelogFile {
+  version: string
+  date: string
+  badge: string
+  title: string
+  body: string
+}
+
+// Reads the landing changelog Markdown for one locale, newest first (spec 0062, WEB-LAND-005).
+function readChangelog(lang: 'en' | 'ms'): ChangelogFile[] {
+  const dir = resolve(landingRoot, 'content', lang, 'changelog')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir)
+    .filter(file => file.endsWith('.md'))
+    .map((file) => {
+      const [, front = '', body = ''] = readFileSync(resolve(dir, file), 'utf8').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/) ?? []
+      const meta = Object.fromEntries(front.split('\n').map((line) => {
+        const at = line.indexOf(':')
+        return [line.slice(0, at).trim(), line.slice(at + 1).trim().replace(/^['"]|['"]$/g, '')]
+      }))
+      return { version: meta.version ?? '', date: meta.date ?? '', badge: meta.badge ?? '', title: meta.title ?? '', body: body.trim() }
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || b.version.localeCompare(a.version, undefined, { numeric: true }))
+}
 
 function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
   const keys: string[] = []
@@ -134,17 +158,45 @@ describe('Standalone landing site, bilingual legal pages, and changelog (spec 00
     expect(changelog).toContain('UChangelogVersions')
     expect(changelog).toContain('UChangelogVersion')
 
-    expect(CHANGELOG_ENTRIES.length).toBeGreaterThanOrEqual(3)
-    for (const [index, entry] of CHANGELOG_ENTRIES.entries()) {
+    const en = readChangelog('en')
+    const ms = readChangelog('ms')
+    expect(en.length).toBeGreaterThanOrEqual(3)
+    expect(ms.map(entry => entry.version)).toEqual(en.map(entry => entry.version))
+    for (const [index, entry] of en.entries()) {
+      const other = ms[index]!
       expect(entry.version.trim()).not.toBe('')
       expect(entry.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       expect(entry.badge.trim()).not.toBe('')
-      expect(entry.title.en.trim()).not.toBe('')
-      expect(entry.title.ms.trim()).not.toBe('')
-      expect(entry.description.en.trim()).not.toBe('')
-      expect(entry.description.ms.trim()).not.toBe('')
+      expect(entry.title.trim()).not.toBe('')
+      expect(other.title.trim()).not.toBe('')
+      expect(entry.body.trim()).not.toBe('')
+      expect(other.body.trim()).not.toBe('')
       if (index > 0) {
-        expect(entry.date <= CHANGELOG_ENTRIES[index - 1]!.date).toBe(true)
+        expect(entry.date <= en[index - 1]!.date).toBe(true)
+      }
+    }
+  })
+
+  it('[WEB-LAND-005] renders the changelog from Nuxt Content Markdown in each locale', () => {
+    expect(existsSync(resolve(landingRoot, 'app', 'data', 'changelog.ts'))).toBe(false)
+    const config = read('content.config.ts')
+    expect(config).toMatch(/changelog_en:\s*defineCollection\(\{[\s\S]*?include: 'en\/changelog\/\*\.md'/)
+    expect(config).toMatch(/changelog_ms:\s*defineCollection\(\{[\s\S]*?include: 'ms\/changelog\/\*\.md'/)
+    expect(config.match(/exclude: \[\s*'(en|ms)\/changelog\/\*\*'\s*\]/g)?.length).toBe(2)
+
+    const page = read('app', 'pages', 'changelog.vue')
+    expect(page).toContain('queryCollection(locale.value === \'ms\' ? \'changelog_ms\' : \'changelog_en\')')
+    expect(page).not.toContain('data/changelog')
+    for (const key of ['version', 'badge', 'title', 'date', 'description']) {
+      expect(page).toContain(key)
+    }
+
+    for (const lang of ['en', 'ms'] as const) {
+      const entries = readChangelog(lang)
+      expect(entries.map(entry => entry.version)).toEqual(['v1.2.0', 'v1.1.0', 'v1.0.0'])
+      for (const entry of entries) {
+        expect(entry.version).toMatch(/^v\d+\.\d+\.\d+$/)
+        expect(entry.body).not.toBe('')
       }
     }
   })

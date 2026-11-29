@@ -36,6 +36,7 @@ mise run typecheck      # mypy --strict + vue-tsc
 mise run spec:check     # every acceptance criterion has a test
 mise run contract       # regenerate OpenAPI contract + web types
 mise run check          # the full CI gate: run before saying you are done
+mise run release <x.y.z>  # prepare a release on a branch (docs/how-to/cut-a-release.md)
 mise run hooks:install  # lefthook git hooks (setup also does this)
 mise run train          # retrain the bundled baseline classifier
 mise run admin:create <email>  # make a Supabase user an admin (prompts for the password)
@@ -118,6 +119,7 @@ verify again.
 - [ ] `mise run check` passes locally
 - [ ] Reference docs in `docs/reference/` reflect the change
 - [ ] `CHANGELOG.md` updated under `## [Unreleased]`
+- [ ] User-visible changes: release cut with `mise run release <x.y.z>` when the owner asks for a release, with both landing entries in `apps/landing/content/{en,ms}/changelog/`
 - [ ] Scoring or classifier changes: before/after game scores noted in the spec
 
 ## Boundaries for agents

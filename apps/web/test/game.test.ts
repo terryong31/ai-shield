@@ -46,7 +46,9 @@ describe('game landing and levels', () => {
     expect(indexSource).toContain('easy')
     expect(indexSource).toContain('medium')
     expect(indexSource).toContain('hard')
-    expect(indexSource).toContain('useLeaderboard')
+    // The scores moved from the main menu to /leaderboard, which the menu links to (spec 0063).
+    expect(indexSource).toContain('to="/leaderboard"')
+    expect(readFileSync(join(APP_DIR, 'pages', 'leaderboard.vue'), 'utf-8')).toContain('useLeaderboard')
     const leaderboardSource = readFileSync(join(APP_DIR, 'composables', 'useLeaderboard.ts'), 'utf-8')
     expect(leaderboardSource).toContain('getLeaderboard')
   })

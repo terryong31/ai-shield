@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { CHANGELOG_ENTRIES } from '~/data/changelog'
 import { buildBreadcrumbJsonLd, serializeJsonLd } from '~/utils/seo'
 
 const { t, locale } = useI18n()
@@ -31,15 +30,25 @@ useHead(() => ({
   ]
 }))
 
-const versions = computed(() => {
-  const lang = locale.value === 'ms' ? 'ms' : 'en'
-  return CHANGELOG_ENTRIES.map(entry => ({
-    title: entry.title[lang],
-    description: entry.description[lang],
-    date: entry.date,
+const { data: entries } = await useAsyncData(
+  () => `changelog-${locale.value}`,
+  () => queryCollection(locale.value === 'ms' ? 'changelog_ms' : 'changelog_en').all(),
+  { watch: [locale] }
+)
+
+const isoDate = (value: Date | string) => new Date(value).toISOString().slice(0, 10)
+
+// Newest first: by date, then by version when two releases share a day.
+const versions = computed(() => [...(entries.value ?? [])]
+  .sort((a, b) => isoDate(b.date).localeCompare(isoDate(a.date))
+    || b.version.localeCompare(a.version, undefined, { numeric: true }))
+  .map(entry => ({
+    title: entry.title,
+    description: entry.description,
+    date: isoDate(entry.date),
     badge: `${entry.version} · ${entry.badge}`
   }))
-})
+)
 </script>
 
 <template>

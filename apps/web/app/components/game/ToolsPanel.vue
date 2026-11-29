@@ -6,7 +6,7 @@ import { NODE_CATALOG, canUseNodeKind, formatCheckCost, nodeKeyRequirement } fro
 const {
   checks,
   currentLevel,
-  handlePlaceCheck,
+  handlePlaceCheck: placeCheckOnBoard,
   isSidebarCollapsed,
   isToolLocked,
   nodeKeyState,
@@ -15,17 +15,29 @@ const {
   session,
   toolCardUi
 } = useGameContext()
+
+// Below md the panel overlays the canvas, so start closed and close after a tap places a check.
+const isNarrow = useMediaQuery('(max-width: 767.98px)')
+
+onMounted(() => {
+  if (isNarrow.value) isSidebarCollapsed.value = true
+})
+
+const handlePlaceCheck = (kind: Parameters<typeof placeCheckOnBoard>[0]) => {
+  placeCheckOnBoard(kind)
+  if (isNarrow.value && !isToolLocked(kind)) isSidebarCollapsed.value = true
+}
 </script>
 
 <template>
   <!-- Left Panel: Tools -->
   <div
-    class="relative z-10 flex shrink-0 h-full"
-    :class="isSidebarCollapsed ? 'w-0' : 'w-88'"
+    class="absolute inset-y-0 left-0 z-20 flex h-full shrink-0 md:relative md:z-10"
+    :class="isSidebarCollapsed ? 'w-0' : 'w-[min(22rem,calc(100vw-3rem))] md:w-88'"
   >
     <aside
       v-show="!isSidebarCollapsed"
-      class="flex h-full w-full cursor-default flex-col border-r border-default bg-elevated/20 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="flex h-full w-full cursor-default flex-col overflow-y-auto border-r border-default bg-default md:bg-elevated/20 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       <div class="border-b border-default px-3 py-3">
         <h2 class="text-sm font-bold uppercase tracking-wider text-highlighted">

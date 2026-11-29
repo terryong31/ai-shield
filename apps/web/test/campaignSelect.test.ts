@@ -144,7 +144,8 @@ describe('minimal monochrome level select and campaign briefing UI (spec 0040)',
     expect(leaderboardSource).toContain('difficultyLeaderboards')
     expect(leaderboardSource).toContain('selectedDifficulty')
 
-    const indexSource = read('pages', 'index.vue')
+    // The leaderboard moved from the main menu to its own page (spec 0063).
+    const indexSource = read('pages', 'leaderboard.vue')
     expect(indexSource).toContain('selectedLeaderboardDifficulty')
     expect(indexSource).toContain('{ accessorKey: \'player_name\', header: \'Player\' }')
     expect(indexSource).toContain('{ accessorKey: \'total_score\', header: \'Total Score\', meta: { class: { th: \'text-right\', td: \'text-right\' } } }')
