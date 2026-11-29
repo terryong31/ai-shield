@@ -76,14 +76,6 @@ function toggleLocale() {
       <USeparator class="my-6" />
 
       <UButton
-        :label="t('nav.signIn')"
-        color="neutral"
-        variant="subtle"
-        :to="`${playUrl}/auth/login`"
-        block
-        class="mb-3"
-      />
-      <UButton
         :label="t('nav.playNow')"
         color="neutral"
         :to="playUrl"

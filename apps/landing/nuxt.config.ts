@@ -14,7 +14,8 @@ export default defineNuxtConfig({
       viewport: 'width=device-width, initial-scale=1',
       titleTemplate: '%s | ai-shield',
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'LLMs.txt' }
       ]
     }
   },
@@ -68,6 +69,17 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: ['@vercel/analytics', '@vercel/speed-insights']
+    }
+  },
+  hooks: {
+    'vite:extendConfig'(config) {
+      const include = config.optimizeDeps?.include
+      if (!Array.isArray(include)) return
+      config.optimizeDeps!.include = include.map(dep =>
+        dep.startsWith('@nuxtjs/mdc > ')
+          ? `@nuxt/content > ${dep}`
+          : dep
+      )
     }
   },
   a11y: {

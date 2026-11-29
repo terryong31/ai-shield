@@ -1,62 +1,99 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://ai-shield.my/</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/" />
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/pricing</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/pricing" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/pricing" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/changelog</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/changelog" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/changelog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/changelog" />
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/privacy" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/privacy" />
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/terms" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/terms" />
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/refund</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/refund" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/refund" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/refund" />
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/ms</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/" />
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/ms/pricing</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/pricing" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/pricing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/pricing" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/ms/changelog</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/changelog" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/changelog" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/changelog" />
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/ms/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/privacy" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/privacy" />
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/ms/terms</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/terms" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/terms" />
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
     <loc>https://ai-shield.my/ms/refund</loc>
+    <xhtml:link rel="alternate" hreflang="en-MY" href="https://ai-shield.my/refund" />
+    <xhtml:link rel="alternate" hreflang="ms-MY" href="https://ai-shield.my/ms/refund" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ai-shield.my/refund" />
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>

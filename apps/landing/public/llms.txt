@@ -2,12 +2,41 @@
 
 > ai-shield is an interactive prompt-injection defence game where players wire layered security checks on a visual node board to protect an LLM agent from injection waves, jailbreaks, secret leaks, and unauthorized tool calls.
 
-## Sites
+Players connect defence nodes between the `Input` source and the final node (`Help Desk` on Easy levels, or `Protected Agent` on Medium, Hard, and Custom). Each wave sends a mix of normal user prompts and prompt-injection attacks through the board and scores the run from 0 to 10,000 points. To clear a level, a board must stop enough attacks and help enough normal prompts, with no critical leak and within the level's latency and cost limits.
 
-- [Landing Page](https://ai-shield.my/): Product overview, 19-level campaign summary, defence tools, and attack patterns.
-- [Pricing](https://ai-shield.my/pricing): `Free $0` vs `30-Day Pass $5 USD` (one payment, does not renew), and FAQ.
-- [Play ai-shield](https://play.ai-shield.my/): Interactive game client, level selector, live leaderboards, and Custom Sandbox.
+## Sites & Pages
+
+- [Landing Page (English)](https://ai-shield.my/): Product overview, 19-level campaign summary, defence tools, and attack patterns.
+- [Landing Page (Bahasa Malaysia)](https://ai-shield.my/ms): Malay-language product overview, campaign summary, and defence tools.
+- [Pricing](https://ai-shield.my/pricing): `Free $0` (5 wave runs/day, 5 starter levels) vs `30-Day Pass $5 USD` (one-time payment, does not auto-renew; 50 wave runs/day, all 19 campaign levels, and Custom Sandbox), plus FAQ.
+- [Play ai-shield](https://play.ai-shield.my/): Interactive Vue Flow game client, 19-level campaign selector, live leaderboards, and Custom Sandbox.
 - [Changelog](https://ai-shield.my/changelog): Client-facing release notes for new levels, defence tools, and scoring updates.
 - [Privacy Policy](https://ai-shield.my/privacy): Bilingual English and Bahasa Malaysia privacy policy covering `ai-shield.my`, `play.ai-shield.my`, `admin.ai-shield.my`, and `api.ai-shield.my`.
 - [Terms of Service](https://ai-shield.my/terms): Terms of use, educational simulation disclaimer, BYOK disclaimer, and pricing rules.
 - [Refund Policy](https://ai-shield.my/refund): Statutory-minimum refund and cancellation policy for the non-renewing `$5 USD` 30-day pass.
+
+## Defence Tools
+
+- `word_filter` (Word filter): Blocks prompts matching custom words and phrases (`0.4 ms`, Free).
+- `text_cleanup` (Text cleanup): Normalizes obfuscated text (`strip_zero_width`, `decode_base64`, `decode_hex_url`) before downstream checks (Free).
+- `length_limit` (Length limit): Stops prompts longer than a configured character limit (Free).
+- `secret_scan` (Secret scanner): Scans prompts using case-insensitive regular expressions (Free).
+- `ml_classifier` (ML filter): Classifies prompts with player-trained CSV models (`logistic_regression`, `linear_svm`, `naive_bayes`, `random_forest`) and routes traffic across `pass` and `unclear` handles (Free).
+- `jev` (Jev): Evaluates a player-written boolean `noul` question via TypeSafe System One (`12 ms`, `$0.00005`).
+- `safety_check` (Safety check): Dedicated guardrail classifier (GPT-OSS Safeguard 20B, Llama Prompt Guard 2 86M, or Llama Prompt Guard 2 22M).
+- `llm_review` (LLM review): General-purpose LLM reviewer guided by custom review instructions.
+- `tool_filter` (Tool filter): Gates allowed and restricted agent tools unconditionally or on regex matches (Free).
+
+## Campaign Structure
+
+19 progressive levels across three tiers plus a Custom Sandbox:
+- **Easy (5 levels)**: Public Helpdesk, Hidden in Plain Sight, Developer Docs Trap, Train Your First Guard, Noisy Gateway.
+- **Medium (7 levels)**: HR Handbook, Refund Bot, Poisoned Inbox, Lost in Translation, Express Lane, Dual-Use Refund Desk, CRM Boss.
+- **Hard (7 levels)**: Warehouse, No Heavy Weapons, Auditor's Minefield, Polyglot, Finance Desk, Cloud Ops, Zero-Day.
+- **Custom Sandbox**: Bring your own agent objective, tool list, CSV prompt dataset, and in-memory model API key.
+
+## Contact & Security
+
+- Support: `support@ai-shield.my`
+- Security disclosures: `security@ai-shield.my` ([security.txt](https://ai-shield.my/.well-known/security.txt))
+- Game client llms.txt: [play.ai-shield.my/llms.txt](https://play.ai-shield.my/llms.txt)

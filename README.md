@@ -240,7 +240,7 @@ The structure of this file is based on
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-[board-screenshot]: docs/assets/defence-board.png
+[board-screenshot]: https://raw.githubusercontent.com/terryong31/ai-shield/media/ai-shield-promo.webp
 [ci-shield]: https://github.com/terryong31/ai-shield/actions/workflows/ci.yml/badge.svg?branch=main
 [ci-url]: https://github.com/terryong31/ai-shield/actions/workflows/ci.yml
 [codeql-shield]: https://github.com/terryong31/ai-shield/actions/workflows/codeql.yml/badge.svg?branch=main

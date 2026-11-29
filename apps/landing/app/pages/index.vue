@@ -52,9 +52,11 @@ useSeoMeta({
   ogTitle: () => `${page.value.seo.title} | ai-shield`,
   description: () => page.value.seo.description,
   ogDescription: () => page.value.seo.description,
+  twitterTitle: () => `${page.value.seo.title} | ai-shield`,
+  twitterDescription: () => page.value.seo.description,
   ogUrl: () => `${siteUrl.value}${localePath('/')}`,
   ogType: 'website',
-  robots: 'index, follow'
+  robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 })
 </script>
 

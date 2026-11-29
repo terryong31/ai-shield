@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '~/utils/seo'
 
 const props = defineProps<{
   slug: 'privacy' | 'terms' | 'refund'
@@ -22,7 +23,7 @@ if (!page.value) {
 }
 
 const effective = computed(() => page.value
-  ? new Intl.DateTimeFormat(locale.value === 'ms' ? 'ms-MY' : 'en-MY', { dateStyle: 'long' }).format(new Date(page.value.effective))
+  ? new Intl.DateTimeFormat(locale.value === 'ms' ? 'ms-MY' : 'en-MY', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(page.value.effective))
   : '')
 
 const policies = computed<NavigationMenuItem[]>(() => [
@@ -40,9 +41,24 @@ useSeoMeta({
   description: () => page.value?.description,
   ogTitle: () => `${page.value?.title} | ai-shield`,
   ogDescription: () => page.value?.description,
+  twitterTitle: () => `${page.value?.title} | ai-shield`,
+  twitterDescription: () => page.value?.description,
   ogUrl: () => `${siteUrl.value}${localePath(`/${props.slug}`)}`,
   robots: 'index, follow'
 })
+
+useHead(() => ({
+  script: [
+    {
+      key: 'ld-json-breadcrumb',
+      type: 'application/ld+json',
+      innerHTML: serializeJsonLd(buildBreadcrumbJsonLd(siteUrl.value, [
+        { name: 'ai-shield', path: localePath('/') },
+        { name: page.value?.title || props.slug, path: localePath(`/${props.slug}`) }
+      ]))
+    }
+  ]
+}))
 </script>
 
 <template>

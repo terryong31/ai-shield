@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { PRICING, PROVIDER_ICONS } from '~/data/pricing'
+import { buildBreadcrumbJsonLd, buildFaqJsonLd, serializeJsonLd } from '~/utils/seo'
 
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const localePath = useLocalePath()
 const runtimeConfig = useRuntimeConfig()
 
@@ -21,9 +22,29 @@ useSeoMeta({
   ogTitle: () => `${page.value.seo.title} | ai-shield`,
   description: () => page.value.seo.description,
   ogDescription: () => page.value.seo.description,
+  twitterTitle: () => `${page.value.seo.title} | ai-shield`,
+  twitterDescription: () => page.value.seo.description,
   ogUrl: () => `${siteUrl.value}${localePath('/pricing')}`,
-  robots: 'index, follow'
+  robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 })
+
+useHead(() => ({
+  script: [
+    {
+      key: 'ld-json-faq',
+      type: 'application/ld+json',
+      innerHTML: serializeJsonLd(buildFaqJsonLd(page.value.faq.items))
+    },
+    {
+      key: 'ld-json-breadcrumb',
+      type: 'application/ld+json',
+      innerHTML: serializeJsonLd(buildBreadcrumbJsonLd(siteUrl.value, [
+        { name: 'ai-shield', path: localePath('/') },
+        { name: t('nav.pricing'), path: localePath('/pricing') }
+      ]))
+    }
+  ]
+}))
 </script>
 
 <template>
