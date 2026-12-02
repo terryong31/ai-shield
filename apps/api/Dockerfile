@@ -8,7 +8,7 @@ COPY packages/engine packages/engine
 COPY apps/api apps/api
 RUN uv sync --frozen --no-dev --package shield-api --no-editable
 
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 RUN useradd --create-home --uid 10001 shield
 WORKDIR /app
 COPY --from=build /app/.venv /app/.venv
